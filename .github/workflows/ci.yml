@@ -287,10 +287,10 @@ jobs:
           # ships that file only for the payload's own host triple, so a cross
           # target has none and this package generates one; re-deriving it here
           # would be the same decision written twice.
-          CFG="$(find /tmp/zl -type d -path '*/libcxx-config/c++/v1' | head -1)"
+          # A dependency's outputs lie in mcpp's cache of builds.
+          CFG="$(find /tmp/zl "$HOME/.mcpp/build-cache" -type d -path '*std-freestanding@*/libcxx-config/c++/v1' | head -1)"
           LLVM="$(ls -d "$HOME"/.mcpp/registry/data/xpkgs/xim-x-llvm/*/ | head -1)"
-          NLINC="$(find -L "$HOME/.mcpp/registry/data/xpkgs" -type d \
-                     -path '*std-freestanding-nolibc*/include' | head -1)"
+          NLINC="$(find "$HOME/.mcpp/xpkgs" -type d -path '*std-freestanding-nolibc*/include' | head -1)"
           test -n "$CFG" && test -n "$NLINC" \
             || { echo "missing the synthesised config or the nolibc headers"; exit 1; }
           bash tools/probe-zero-libc.sh "${LLVM%/}" "$NLINC" "$CFG"
