@@ -213,7 +213,7 @@ jobs:
           # ⚠️ Two-sided. A drop in the count means the toolchain moved; a
           # "HOST OK" line means a header regressed on the TARGET only, which
           # is the case worth failing for.
-          grep -q 'compiles for rv64gc/lp64d: 103 / 110' regen.log
+          grep -q 'compiles for rv64gc/lp64d: 104 / 110' regen.log
           ! grep -q 'HOST OK' regen.log
           # Regenerating must be a no-op on a committed tree.
           git diff --exit-code src/std_freestanding.cppm
@@ -231,7 +231,7 @@ jobs:
       # The first is that the MODULE works with no C library beneath it, which a
       # consumer project is exactly the right way to show.
       #
-      # The second is how many of the 103 headers still compile there, and that
+      # The second is how many of the 104 headers still compile there, and that
       # is a property of THIS package's compile rather than of a consumer's. The
       # step used to measure it by compiling `#include <array>` inside the
       # consumer project, which worked only while `include_dir` leaked from a
@@ -280,7 +280,7 @@ jobs:
           ( cd /tmp/zl && mcpp build --target riscv64-none-elf 2>&1 | tail -3 )
           echo "the module itself compiles with no C library beneath it"
 
-      - name: How many of the 103 compile there — 94, and the nine are named
+      - name: How many of the 104 compile there — 97, and the seven are named
         run: |
           set -euo pipefail
           # The synthesised `__config_site` the build above produced. libc++
@@ -545,7 +545,7 @@ jobs:
   # The features, each with the outcome it is supposed to produce.
   #
   # ⚠️ A MATRIX THAT ONLY BUILDS WOULD ASSERT ALMOST NOTHING HERE. `alloc` does
-  # not change what COMPILES — all 103 headers are included unconditionally and
+  # not change what COMPILES — all 104 headers are included unconditionally and
   # `std::vector` type-checks whether or not an allocator exists. What it
   # changes is what LINKS. So every row below states the outcome it expects, and
   # the row that expects a failure is the one that carries the design: without

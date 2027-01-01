@@ -73,14 +73,26 @@ done < "$WORK/bad"
 # ── The headers that need a C library, for the `nolibc` feature ─────────────
 #
 # ⚠️ MEASURED HERE, NOT LISTED BY HAND. The `nolibc` feature makes the subset
-# usable on a target whose sysroot is empty, and 94 of these headers compile
+# usable on a target whose sysroot is empty, and 97 of these headers compile
 # there once the four shim headers are on the path. The rest want a real C
 # library and are compiled out.
 #
 # The list lives in this script rather than in the module for the same reason
 # the module's own list does: a hand-written set drifts from the toolchain, and
 # the check that regeneration is a no-op is what keeps them together.
-NOLIBC_EXCLUDE="cinttypes cmath complex cstdlib exception format print random valarray"
+NOLIBC_EXCLUDE="cinttypes cmath complex cstdlib print random valarray"
+
+# Two more reach for the C library in libc++ 22 and no longer do in 23.
+NOLIBC_EXCLUDE_BEFORE_23="exception format"
+
+# ── Headers that only a newer libc++ has ────────────────────────────────────
+#
+# The module is generated with one toolchain and compiled with several. A
+# header that an older supported libc++ does not ship is included only where it
+# exists, so that one generated file serves all of them.
+#
+#   text_encoding   libc++ 23
+NEWER="text_encoding"
 
 # ── The headers C++26 made freestanding, and the macro that announces each ──
 #
@@ -138,21 +150,27 @@ fs_macro_value() {   # $1 = header name; echoes the required value, or nothing
 guarded() {   # $1 = template with %s for the header name
     while read -r h; do
         nolibc=no
-        case " $NOLIBC_EXCLUDE " in *" $h "*) nolibc=yes ;; esac
+        case " $NOLIBC_EXCLUDE " in *" $h "*) nolibc='!defined(MCPP_FEATURE_NOLIBC)' ;; esac
+        case " $NOLIBC_EXCLUDE_BEFORE_23 " in *" $h "*)
+            nolibc='!defined(MCPP_FEATURE_NOLIBC) || _LIBCPP_VERSION >= 230000' ;; esac
+        newer=no
+        case " $NEWER " in *" $h "*) newer=yes ;; esac
         want="$(fs_macro_value "$h")"
 
         # ⚠️ `if` rather than `[ ... ] && ...`. Under `set -e` a trailing
         # `&&` whose test is false makes the FUNCTION return non-zero, and the
         # script stops there — which truncated the generated module to zero
         # includes while every individual piece was correct.
-        if [ "$nolibc" = yes ]; then printf '#ifndef MCPP_FEATURE_NOLIBC\n'; fi
+        if [ "$newer" = yes ]; then printf '#if __has_include(<%s>)\n' "$h"; fi
+        if [ "$nolibc" != no ]; then printf '#if %s\n' "$nolibc"; fi
         if [ -n "$want" ]; then
             m="__cpp_lib_freestanding_$h"
             printf '#if !defined(%s) || %s >= %sL\n' "$m" "$m" "$want"
         fi
         printf "$1\n" "$h"
         if [ -n "$want" ];        then printf '#endif\n'; fi
-        if [ "$nolibc" = yes ]; then printf '#endif\n'; fi
+        if [ "$nolibc" != no ]; then printf '#endif\n'; fi
+        if [ "$newer" = yes ]; then printf '#endif\n'; fi
     done < "$WORK/ok"
 }
 
@@ -163,10 +181,10 @@ guarded() {   # $1 = template with %s for the header name
   echo "// every libc++ header that compiles for a freestanding target, measured by"
   echo "// compiling each one."
   echo "//"
-  echo "// ⚠️ NINE HEADERS ARE GUARDED BY \`MCPP_FEATURE_NOLIBC\`, AND THAT LIST IS"
+  echo "// ⚠️ SEVEN HEADERS ARE GUARDED BY \`MCPP_FEATURE_NOLIBC\`, AND THAT LIST IS"
   echo "// MEASURED TOO. On a target whose sysroot is empty there is no C library at"
-  echo "// all; 94 of the headers below still compile, because the \`nolibc\` feature"
-  echo "// supplies the four C headers libc++'s own wrappers reach for. The nine that"
+  echo "// all; 97 of the headers below still compile, because the \`nolibc\` feature"
+  echo "// supplies the four C headers libc++'s own wrappers reach for. The seven that"
   echo "// want a real one are compiled out, and their export tables with them — an"
   echo "// export table naming absent declarations is an error in the module"
   echo "// interface, not in the consumer."

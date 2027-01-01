@@ -42,7 +42,7 @@ repo        = "https://github.com/mcpplibs/std-freestanding"
 
 # ── The allocating half of the subset ────────────────────────────────────────
 #
-# ⚠️ `alloc` DOES NOT CHANGE WHAT COMPILES. All 103 headers are included
+# ⚠️ `alloc` DOES NOT CHANGE WHAT COMPILES. All 104 headers are included
 # unconditionally and `std::vector` compiles today; what fails is the LINK,
 # because a freestanding target has no compiled libc++ and therefore no
 # `operator new`. The feature is a switch over what links, not over what exists.
@@ -68,7 +68,7 @@ alloc-libc = { implies = ["alloc"] }
 
 # ── The subset on a target with no C library ─────────────────────────────────
 #
-# ⭐ MEASURED: with this feature active, **94 of the 103** headers below compile
+# ⭐ MEASURED: with this feature active, **97 of the 104** headers below compile
 # for a target whose `[target.<triple>].sysroot` is empty. Without it, 15 of the
 # 21 most-used ones do.
 #

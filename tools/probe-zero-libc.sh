@@ -18,10 +18,11 @@
 #
 # What is actually being claimed is a property of THIS package's compile: given
 # libc++'s headers, the synthesised `__config_site`, and the four C headers the
-# `nolibc` feature brings, how many of the 103 still compile with no C library
+# `nolibc` feature brings, how many of the 104 still compile with no C library
 # under them. So the probe uses those paths directly.
 #
-# Measured 2026-08-20 for rv64gc/lp64d: 94 of 103. The nine that fail are
+# Measured 2027-01-01 with LLVM 23 for rv64gc/lp64d: 97 of 104 (with LLVM 22:
+# 94 of 103, `exception` and `format` too). The seven that fail are
 # exactly the `NOLIBC_EXCLUDE` list in tools/regenerate.sh, which is what makes
 # the two files consistent rather than merely agreeing by accident.
 set -euo pipefail
@@ -51,7 +52,9 @@ trap 'rm -rf "$WORK"' EXIT
 BASE="--no-default-config --target=riscv64-none-elf -march=rv64gc -mabi=lp64d"
 BASE="$BASE -mcmodel=medany -ffreestanding -fno-exceptions -fno-rtti -std=c++23"
 BASE="$BASE -nostdinc++ -nostdlibinc"
-INC="-isystem $CFG -isystem $LLVM/include/c++/v1 -isystem $LLVM/lib/clang/22/include"
+# The compiler's own headers, wherever this release keeps them.
+RES="$("$CL" --no-default-config -print-resource-dir)"
+INC="-isystem $CFG -isystem $LLVM/include/c++/v1 -isystem $RES/include"
 INC="$INC -isystem $NLINC"
 
 ok=0; bad=0; failed=""
@@ -65,7 +68,7 @@ done
 echo "zero-libc: $ok compile, $bad do not"
 echo "failed:$failed"
 
-# The nine are not an arbitrary set: they are the headers tools/regenerate.sh
+# The seven are not an arbitrary set: they are the headers tools/regenerate.sh
 # guards behind `MCPP_FEATURE_NOLIBC`. Asserting the agreement here is what
 # keeps the two files from drifting into separately-plausible lists.
 expected="$(sed -n 's/^NOLIBC_EXCLUDE="\(.*\)"$/\1/p' "$ROOT/tools/regenerate.sh")"
@@ -79,4 +82,4 @@ if [ "$got" != "$want" ]; then
 fi
 echo "the failing set is exactly NOLIBC_EXCLUDE"
 
-[ "$ok" -ge 94 ] || { echo "expected at least 94"; exit 1; }
+[ "$ok" -ge 97 ] || { echo "expected at least 97"; exit 1; }
