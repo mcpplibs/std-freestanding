@@ -160,7 +160,7 @@ jobs:
       - name: The C++26 freestanding guard excludes only when told to
         run: |
           set -euo pipefail
-          CL="$(find "$HOME/.mcpp/registry/data/xpkgs/xim-x-llvm" -name 'clang++' | head -1)"
+          CL="$(find -L "$HOME/.mcpp/registry/data/xpkgs/xim-x-llvm" -name 'clang++' | head -1)"
           cat > /tmp/guard.cpp <<'EOF'
           #if !defined(__cpp_lib_freestanding_optional) || __cpp_lib_freestanding_optional >= 202311L
           #define INCLUDED 1
@@ -289,7 +289,7 @@ jobs:
           # would be the same decision written twice.
           CFG="$(find /tmp/zl -type d -path '*/libcxx-config/c++/v1' | head -1)"
           LLVM="$(ls -d "$HOME"/.mcpp/registry/data/xpkgs/xim-x-llvm/*/ | head -1)"
-          NLINC="$(find "$HOME/.mcpp/registry/data/xpkgs" -type d \
+          NLINC="$(find -L "$HOME/.mcpp/registry/data/xpkgs" -type d \
                      -path '*std-freestanding-nolibc*/include' | head -1)"
           test -n "$CFG" && test -n "$NLINC" \
             || { echo "missing the synthesised config or the nolibc headers"; exit 1; }
