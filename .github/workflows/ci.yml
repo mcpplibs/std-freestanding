@@ -294,6 +294,15 @@ jobs:
           grep -q 'atomic 42'  run.log     # optional + atomic
           grep -q 'span+string_view / 4' run.log
 
+      # The bodies libc++ keeps in its compiled library, and this package has as sources.
+      - name: Strings and shared pointers run without a compiled libc++
+        working-directory: examples/strings
+        run: |
+          mcpp run 2>&1 | tee run.log
+          grep -q 'its own object, and 54 bytes' run.log
+          grep -q 'shared by 2' run.log
+          grep -qx 'gone' <(tr -d '\r' < run.log)
+
       - name: And it omits what it must
         working-directory: examples/probe
         run: |

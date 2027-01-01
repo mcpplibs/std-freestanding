@@ -74,9 +74,10 @@ gone for the same reason: there is no OS under them.
 |---|---|---|
 | **header-only** (this package) | picolibc headers + the synthesised config | everything listed above |
 | **+ `libc.a`** (your board package) | picolibc | the heap, and the `memcpy`/`memmove` the compiler emits by itself |
-| **+ a target-built `libc++.a`** | ⚠️ not published | `std::format`, scalar `std::sort`, full `std::string` |
+| **+ the feature `bodies`** (0.6.0) | an `operator new`: a feature `alloc-…`, or the program's own | `std::string`, `std::to_string`, `std::shared_ptr` and `std::weak_ptr`, `std::nothrow` |
+| **+ a target-built `libc++.a`** | ⚠️ not published | `std::format`, scalar `std::sort`, `std::stoi` |
 
-The third row is a real boundary, not an oversight: libc++ keeps those bodies
+The last row is a real boundary, not an oversight: libc++ keeps those bodies
 in its compiled library (`std::sort` for builtin scalars is an `extern template`
 with no macro to disable), so they cannot come from headers. Reaching for
 `std::format` today fails at **link** time, naming the symbol.

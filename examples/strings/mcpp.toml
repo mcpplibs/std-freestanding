@@ -1,0 +1,11 @@
+# What allocates, where there is no compiled libc++: the bodies are this package's (`bodies').
+[package]
+name    = "strings"
+version = "0.1.0"
+
+[build]
+target = "riscv64-none-elf"
+
+[dependencies]
+riscv-virt-rt    = "0.4.1"
+std-freestanding = { path = "../..", features = ["alloc-libc", "bodies"] }

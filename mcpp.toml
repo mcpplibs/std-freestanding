@@ -27,7 +27,7 @@
 [package]
 namespace   = "mcpplibs"
 name        = "std-freestanding"
-version     = "0.5.2"
+version     = "0.6.0"
 description = "The freestanding subset of the C++ standard library as a module — import mcpplibs.std.freestanding"
 license     = "Apache-2.0"
 
@@ -85,6 +85,16 @@ alloc-libc = { implies = ["alloc"] }
 # the directory to ITS OWN compile, after libc++'s — see build.mcpp for why the
 # order is load-bearing.
 nolibc     = {}
+
+# ── The bodies that are not in the headers ───────────────────────────────────
+#
+# libc++ keeps some of what allocates in its compiled library and declares it
+# `extern template' in the headers: std::string, std::to_string, what
+# std::shared_ptr counts with, std::nothrow. A target with no compiled libc++
+# compiles them and does not link. With this feature the package has them
+# (src/bodies), written for the configuration it synthesises: no threads and no
+# locale. Not for a program that links a libc++.a, which has them too.
+bodies     = { implies = ["alloc"], sources = ["src/bodies/*.cpp"] }
 
 # Resolved only when the corresponding feature is active, so this package
 # carries no dependency on either implementation and a consumer that uses only
