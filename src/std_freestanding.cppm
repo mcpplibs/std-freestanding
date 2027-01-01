@@ -4,10 +4,10 @@
 // every libc++ header that compiles for a freestanding target, measured by
 // compiling each one.
 //
-// ⚠️ NINE HEADERS ARE GUARDED BY `MCPP_FEATURE_NOLIBC`, AND THAT LIST IS
+// ⚠️ SEVEN HEADERS ARE GUARDED BY `MCPP_FEATURE_NOLIBC`, AND THAT LIST IS
 // MEASURED TOO. On a target whose sysroot is empty there is no C library at
-// all; 94 of the headers below still compile, because the `nolibc` feature
-// supplies the four C headers libc++'s own wrappers reach for. The nine that
+// all; 97 of the headers below still compile, because the `nolibc` feature
+// supplies the four C headers libc++'s own wrappers reach for. The seven that
 // want a real one are compiled out, and their export tables with them — an
 // export table naming absent declarations is an error in the module
 // interface, not in the consumer.
@@ -36,17 +36,17 @@ module;
 #include <charconv>
 #endif
 #include <chrono>
-#ifndef MCPP_FEATURE_NOLIBC
+#if !defined(MCPP_FEATURE_NOLIBC)
 #include <cinttypes>
 #endif
 #include <climits>
 #include <clocale>
-#ifndef MCPP_FEATURE_NOLIBC
+#if !defined(MCPP_FEATURE_NOLIBC)
 #include <cmath>
 #endif
 #include <codecvt>
 #include <compare>
-#ifndef MCPP_FEATURE_NOLIBC
+#if !defined(MCPP_FEATURE_NOLIBC)
 #include <complex>
 #endif
 #include <concepts>
@@ -58,7 +58,7 @@ module;
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
-#ifndef MCPP_FEATURE_NOLIBC
+#if !defined(MCPP_FEATURE_NOLIBC)
 #if !defined(__cpp_lib_freestanding_cstdlib) || __cpp_lib_freestanding_cstdlib >= 202306L
 #include <cstdlib>
 #endif
@@ -73,7 +73,7 @@ module;
 #endif
 #include <cwctype>
 #include <deque>
-#ifndef MCPP_FEATURE_NOLIBC
+#if !defined(MCPP_FEATURE_NOLIBC) || _LIBCPP_VERSION >= 230000
 #include <exception>
 #endif
 #if !defined(__cpp_lib_freestanding_execution) || __cpp_lib_freestanding_execution >= 202502L
@@ -85,7 +85,7 @@ module;
 #include <filesystem>
 #include <flat_map>
 #include <flat_set>
-#ifndef MCPP_FEATURE_NOLIBC
+#if !defined(MCPP_FEATURE_NOLIBC) || _LIBCPP_VERSION >= 230000
 #include <format>
 #endif
 #include <forward_list>
@@ -125,11 +125,11 @@ module;
 #include <optional>
 #endif
 #include <ostream>
-#ifndef MCPP_FEATURE_NOLIBC
+#if !defined(MCPP_FEATURE_NOLIBC)
 #include <print>
 #endif
 #include <queue>
-#ifndef MCPP_FEATURE_NOLIBC
+#if !defined(MCPP_FEATURE_NOLIBC)
 #if !defined(__cpp_lib_freestanding_random) || __cpp_lib_freestanding_random >= 202502L
 #include <random>
 #endif
@@ -159,6 +159,9 @@ module;
 #include <strstream>
 #include <syncstream>
 #include <system_error>
+#if __has_include(<text_encoding>)
+#include <text_encoding>
+#endif
 #include <thread>
 #if !defined(__cpp_lib_freestanding_tuple) || __cpp_lib_freestanding_tuple >= 202306L
 #include <tuple>
@@ -171,7 +174,7 @@ module;
 #if !defined(__cpp_lib_freestanding_utility) || __cpp_lib_freestanding_utility >= 202306L
 #include <utility>
 #endif
-#ifndef MCPP_FEATURE_NOLIBC
+#if !defined(MCPP_FEATURE_NOLIBC)
 #include <valarray>
 #endif
 #if !defined(__cpp_lib_freestanding_variant) || __cpp_lib_freestanding_variant >= 202311L
@@ -200,17 +203,17 @@ export module mcpplibs.std.freestanding;
 #include "std/charconv.inc"
 #endif
 #include "std/chrono.inc"
-#ifndef MCPP_FEATURE_NOLIBC
+#if !defined(MCPP_FEATURE_NOLIBC)
 #include "std/cinttypes.inc"
 #endif
 #include "std/climits.inc"
 #include "std/clocale.inc"
-#ifndef MCPP_FEATURE_NOLIBC
+#if !defined(MCPP_FEATURE_NOLIBC)
 #include "std/cmath.inc"
 #endif
 #include "std/codecvt.inc"
 #include "std/compare.inc"
-#ifndef MCPP_FEATURE_NOLIBC
+#if !defined(MCPP_FEATURE_NOLIBC)
 #include "std/complex.inc"
 #endif
 #include "std/concepts.inc"
@@ -222,7 +225,7 @@ export module mcpplibs.std.freestanding;
 #include "std/cstddef.inc"
 #include "std/cstdint.inc"
 #include "std/cstdio.inc"
-#ifndef MCPP_FEATURE_NOLIBC
+#if !defined(MCPP_FEATURE_NOLIBC)
 #if !defined(__cpp_lib_freestanding_cstdlib) || __cpp_lib_freestanding_cstdlib >= 202306L
 #include "std/cstdlib.inc"
 #endif
@@ -237,7 +240,7 @@ export module mcpplibs.std.freestanding;
 #endif
 #include "std/cwctype.inc"
 #include "std/deque.inc"
-#ifndef MCPP_FEATURE_NOLIBC
+#if !defined(MCPP_FEATURE_NOLIBC) || _LIBCPP_VERSION >= 230000
 #include "std/exception.inc"
 #endif
 #if !defined(__cpp_lib_freestanding_execution) || __cpp_lib_freestanding_execution >= 202502L
@@ -249,7 +252,7 @@ export module mcpplibs.std.freestanding;
 #include "std/filesystem.inc"
 #include "std/flat_map.inc"
 #include "std/flat_set.inc"
-#ifndef MCPP_FEATURE_NOLIBC
+#if !defined(MCPP_FEATURE_NOLIBC) || _LIBCPP_VERSION >= 230000
 #include "std/format.inc"
 #endif
 #include "std/forward_list.inc"
@@ -289,11 +292,11 @@ export module mcpplibs.std.freestanding;
 #include "std/optional.inc"
 #endif
 #include "std/ostream.inc"
-#ifndef MCPP_FEATURE_NOLIBC
+#if !defined(MCPP_FEATURE_NOLIBC)
 #include "std/print.inc"
 #endif
 #include "std/queue.inc"
-#ifndef MCPP_FEATURE_NOLIBC
+#if !defined(MCPP_FEATURE_NOLIBC)
 #if !defined(__cpp_lib_freestanding_random) || __cpp_lib_freestanding_random >= 202502L
 #include "std/random.inc"
 #endif
@@ -323,6 +326,9 @@ export module mcpplibs.std.freestanding;
 #include "std/strstream.inc"
 #include "std/syncstream.inc"
 #include "std/system_error.inc"
+#if __has_include(<text_encoding>)
+#include "std/text_encoding.inc"
+#endif
 #include "std/thread.inc"
 #if !defined(__cpp_lib_freestanding_tuple) || __cpp_lib_freestanding_tuple >= 202306L
 #include "std/tuple.inc"
@@ -335,7 +341,7 @@ export module mcpplibs.std.freestanding;
 #if !defined(__cpp_lib_freestanding_utility) || __cpp_lib_freestanding_utility >= 202306L
 #include "std/utility.inc"
 #endif
-#ifndef MCPP_FEATURE_NOLIBC
+#if !defined(MCPP_FEATURE_NOLIBC)
 #include "std/valarray.inc"
 #endif
 #if !defined(__cpp_lib_freestanding_variant) || __cpp_lib_freestanding_variant >= 202311L

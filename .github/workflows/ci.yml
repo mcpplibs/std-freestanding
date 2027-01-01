@@ -12,8 +12,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     env:
-      MCPP_VERSION: 2026.9.3.2
-      XLINGS_VERSION: v2026.8.17.2
+      MCPP_VERSION: 2026.12.29.2
+      XLINGS_VERSION: v2027.1.1.2
       XLINGS_NON_INTERACTIVE: '1'
     steps:
       - uses: actions/checkout@v4
@@ -124,6 +124,15 @@ jobs:
           (cd examples/probe && mcpp build) || true
           (cd examples/probe && mcpp build)
 
+      # mcpp takes a compiler from the store of this machine's xlings where it has one; the steps
+      # below look for it in mcpp's own.
+      - name: The compiler is in both stores
+        run: |
+          for package in "$HOME"/.xlings/data/xpkgs/xim-x-llvm "$HOME"/.xlings/data/xpkgs/xim-x-picolibc-riscv; do
+            own="$HOME/.mcpp/registry/data/xpkgs/$(basename "$package")"
+            if [ -d "$package" ] && [ ! -e "$own" ]; then mkdir -p "$(dirname "$own")" && ln -s "$package" "$own"; fi
+          done
+
       # ⚠️ THE CONFORMANCE CLAIM, AND IT IS A DIFFERENT CLAIM FROM THE ONE
       # BELOW IT.
       #
@@ -151,7 +160,7 @@ jobs:
       - name: The C++26 freestanding guard excludes only when told to
         run: |
           set -euo pipefail
-          CL="$(find "$HOME/.mcpp/registry/data/xpkgs/xim-x-llvm" -name 'clang++' | head -1)"
+          CL="$(find -L "$HOME/.mcpp/registry/data/xpkgs/xim-x-llvm" -name 'clang++' | head -1)"
           cat > /tmp/guard.cpp <<'EOF'
           #if !defined(__cpp_lib_freestanding_optional) || __cpp_lib_freestanding_optional >= 202311L
           #define INCLUDED 1
@@ -204,7 +213,7 @@ jobs:
           # ⚠️ Two-sided. A drop in the count means the toolchain moved; a
           # "HOST OK" line means a header regressed on the TARGET only, which
           # is the case worth failing for.
-          grep -q 'compiles for rv64gc/lp64d: 103 / 110' regen.log
+          grep -q 'compiles for rv64gc/lp64d: 104 / 110' regen.log
           ! grep -q 'HOST OK' regen.log
           # Regenerating must be a no-op on a committed tree.
           git diff --exit-code src/std_freestanding.cppm
@@ -222,7 +231,7 @@ jobs:
       # The first is that the MODULE works with no C library beneath it, which a
       # consumer project is exactly the right way to show.
       #
-      # The second is how many of the 103 headers still compile there, and that
+      # The second is how many of the 104 headers still compile there, and that
       # is a property of THIS package's compile rather than of a consumer's. The
       # step used to measure it by compiling `#include <array>` inside the
       # consumer project, which worked only while `include_dir` leaked from a
@@ -271,17 +280,17 @@ jobs:
           ( cd /tmp/zl && mcpp build --target riscv64-none-elf 2>&1 | tail -3 )
           echo "the module itself compiles with no C library beneath it"
 
-      - name: How many of the 103 compile there — 94, and the nine are named
+      - name: How many of the 104 compile there — 97, and the seven are named
         run: |
           set -euo pipefail
           # The synthesised `__config_site` the build above produced. libc++
           # ships that file only for the payload's own host triple, so a cross
           # target has none and this package generates one; re-deriving it here
           # would be the same decision written twice.
-          CFG="$(find /tmp/zl -type d -path '*/libcxx-config/c++/v1' | head -1)"
+          # A dependency's outputs lie in mcpp's cache of builds.
+          CFG="$(find /tmp/zl "$HOME/.mcpp/build-cache" -type d -path '*std-freestanding@*/libcxx-config/c++/v1' | head -1)"
           LLVM="$(ls -d "$HOME"/.mcpp/registry/data/xpkgs/xim-x-llvm/*/ | head -1)"
-          NLINC="$(find "$HOME/.mcpp/registry/data/xpkgs" -type d \
-                     -path '*std-freestanding-nolibc*/include' | head -1)"
+          NLINC="$(find "$HOME/.mcpp/xpkgs" -type d -path '*std-freestanding-nolibc*/include' | head -1)"
           test -n "$CFG" && test -n "$NLINC" \
             || { echo "missing the synthesised config or the nolibc headers"; exit 1; }
           bash tools/probe-zero-libc.sh "${LLVM%/}" "$NLINC" "$CFG"
@@ -293,6 +302,15 @@ jobs:
           grep -q 'abcd'       run.log     # ranges::sort with a projection
           grep -q 'atomic 42'  run.log     # optional + atomic
           grep -q 'span+string_view / 4' run.log
+
+      # The bodies libc++ keeps in its compiled library, and this package has as sources.
+      - name: Strings and shared pointers run without a compiled libc++
+        working-directory: examples/strings
+        run: |
+          mcpp run 2>&1 | tee run.log
+          grep -q 'its own object, and 54 bytes' run.log
+          grep -q 'shared by 2' run.log
+          grep -qx 'gone' <(tr -d '\r' < run.log)
 
       - name: And it omits what it must
         working-directory: examples/probe
@@ -336,13 +354,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-14, windows-2022]
+        os: [macos-15, windows-2022]
     defaults:
       run:
         shell: bash
     env:
-      MCPP_VERSION: 2026.9.3.2
-      XLINGS_VERSION: v2026.8.17.2
+      MCPP_VERSION: 2026.12.29.2
+      XLINGS_VERSION: v2027.1.1.2
       XLINGS_NON_INTERACTIVE: '1'
     steps:
       - uses: actions/checkout@v4
@@ -527,7 +545,7 @@ jobs:
   # The features, each with the outcome it is supposed to produce.
   #
   # ⚠️ A MATRIX THAT ONLY BUILDS WOULD ASSERT ALMOST NOTHING HERE. `alloc` does
-  # not change what COMPILES — all 103 headers are included unconditionally and
+  # not change what COMPILES — all 104 headers are included unconditionally and
   # `std::vector` type-checks whether or not an allocator exists. What it
   # changes is what LINKS. So every row below states the outcome it expects, and
   # the row that expects a failure is the one that carries the design: without
@@ -553,8 +571,8 @@ jobs:
           - { label: 'alloc-kal',  spec: ', features = ["alloc-kal"]',  expect: 'links and runs' }
           - { label: 'nolibc',     spec: ', features = ["nolibc"]',     expect: 'compiles with no C library' }
     env:
-      MCPP_VERSION: 2026.9.3.2
-      XLINGS_VERSION: v2026.8.17.2
+      MCPP_VERSION: 2026.12.29.2
+      XLINGS_VERSION: v2027.1.1.2
       XLINGS_NON_INTERACTIVE: '1'
     steps:
       - uses: actions/checkout@v4
@@ -627,7 +645,9 @@ jobs:
           version = "0.1.0"
 
           [dependencies]
-          riscv-virt-rt    = { version = "0.4.1", features = ["openkal"] }
+          riscv-virt-rt    = { version = "0.7.1", features = ["openkal"] }
+          # The board and the allocator were released with different ones.
+          mcpplibs.openkal = { version = "0.13.0", override = true }
           std-freestanding = { path = "$GITHUB_WORKSPACE"${{ matrix.spec }} }
           EOF
           cat > /tmp/c/src/main.cpp <<'EOF'

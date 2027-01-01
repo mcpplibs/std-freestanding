@@ -6,7 +6,7 @@
 # ⚠️ THIS LIST IS SHORTER AND DIFFERENTLY SHAPED THAN THIS PACKAGE'S HEADLINE
 # NUMBER, AND THE DIFFERENCE MATTERS.
 #
-# The package provides 103 of libc++'s 110 headers for the target. Only the 34
+# The package provides 104 of libc++'s 110 headers for the target. Only the 34
 # below are REQUIRED of any implementation. `<array>`, `<span>`, `<optional>`,
 # `<expected>`, `<string_view>`, `<algorithm>` and `<vector>` — the entities this
 # package's examples are built from — are NOT on this list. That they work is

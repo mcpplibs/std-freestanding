@@ -6,9 +6,9 @@ The freestanding subset of the C++ standard library, as one module.
 41 more.** Measured for `riscv64-none-elf`; see
 [What the standard asks for](#what-the-standard-asks-for).
 
-⚠️ On the **zero-libc tier** the count is 94 of 103, and the nine that fall away
-are named rather than counted: `cinttypes` `cmath` `complex` `cstdlib`
-`exception` `format` `print` `random` `valarray`. That set is asserted to equal
+⚠️ On the **zero-libc tier** the count is 97 of 104, and the seven that fall
+away are named rather than counted: `cinttypes` `cmath` `complex` `cstdlib`
+`print` `random` `valarray`. That set is asserted to equal
 the generator's own exclusion list, so the two cannot drift apart.
 
 ```cpp
@@ -38,14 +38,15 @@ whole job.
 ## What you get
 
 ⚠️ Measured, not asserted. `tools/regenerate.sh` compiles every one of libc++'s
-110 headers for the target and keeps the ones that work:
+110 headers for the target and keeps the ones that work (LLVM 23; LLVM 22 has no
+`text_encoding`, and there `exception` and `format` need a C library):
 
 | | |
 |---|---|
-| compiles for `riscv64-none-elf` | **103 / 110** |
-| the other 7 | `generator` `hazard_pointer` `rcu` `spanstream` `stacktrace` `stdfloat` `text_encoding` |
+| compiles for `riscv64-none-elf` | **104 / 110** |
+| the other 6 | `generator` `hazard_pointer` `rcu` `spanstream` `stacktrace` `stdfloat` |
 
-⭐ **All 7 fail on an x86_64 host with full libc++ and glibc too** — they are
+⭐ **All 6 fail on an x86_64 host with full libc++ and glibc too** — they are
 headers libc++ has not implemented. **The freestanding loss at compile time is
 zero.** The regeneration script prints that control group every time it runs,
 because without it "libc++ has not written it" reads as "bare metal cannot do
@@ -74,9 +75,10 @@ gone for the same reason: there is no OS under them.
 |---|---|---|
 | **header-only** (this package) | picolibc headers + the synthesised config | everything listed above |
 | **+ `libc.a`** (your board package) | picolibc | the heap, and the `memcpy`/`memmove` the compiler emits by itself |
-| **+ a target-built `libc++.a`** | ⚠️ not published | `std::format`, scalar `std::sort`, full `std::string` |
+| **+ the feature `bodies`** (0.6.0) | an `operator new`: a feature `alloc-…`, or the program's own | `std::string`, `std::to_string`, `std::shared_ptr` and `std::weak_ptr`, `std::nothrow` |
+| **+ a target-built `libc++.a`** | ⚠️ not published | `std::format`, scalar `std::sort`, `std::stoi` |
 
-The third row is a real boundary, not an oversight: libc++ keeps those bodies
+The last row is a real boundary, not an oversight: libc++ keeps those bodies
 in its compiled library (`std::sort` for builtin scalars is an `extern template`
 with no macro to disable), so they cannot come from headers. Reaching for
 `std::format` today fails at **link** time, naming the symbol.

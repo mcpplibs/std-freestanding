@@ -16,9 +16,9 @@ import std;
 // libc, an architecture and a standard-library implementation into a package
 // whose whole content is implementation-neutral names from the standard.
 //
-// ⚠️ MEASURED: with the config below, 103 of libc++'s 110 headers compile for
-// riscv64-none-elf. The other 7 (generator, hazard_pointer, rcu, spanstream,
-// stacktrace, stdfloat, text_encoding) fail on an x86_64 host with full libc++
+// ⚠️ MEASURED: with the config below, 104 of libc++ 23's 110 headers compile for
+// riscv64-none-elf. The other 6 (generator, hazard_pointer, rcu, spanstream,
+// stacktrace, stdfloat) fail on an x86_64 host with full libc++
 // and glibc too — they are headers libc++ has not implemented. The
 // freestanding loss at compile time is zero.
 int main() {
