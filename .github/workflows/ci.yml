@@ -124,6 +124,15 @@ jobs:
           (cd examples/probe && mcpp build) || true
           (cd examples/probe && mcpp build)
 
+      # mcpp takes a compiler from the store of this machine's xlings where it has one; the steps
+      # below look for it in mcpp's own.
+      - name: The compiler is in both stores
+        run: |
+          for package in "$HOME"/.xlings/data/xpkgs/xim-x-llvm "$HOME"/.xlings/data/xpkgs/xim-x-picolibc-riscv; do
+            own="$HOME/.mcpp/registry/data/xpkgs/$(basename "$package")"
+            if [ -d "$package" ] && [ ! -e "$own" ]; then mkdir -p "$(dirname "$own")" && ln -s "$package" "$own"; fi
+          done
+
       # ⚠️ THE CONFORMANCE CLAIM, AND IT IS A DIFFERENT CLAIM FROM THE ONE
       # BELOW IT.
       #
@@ -636,7 +645,9 @@ jobs:
           version = "0.1.0"
 
           [dependencies]
-          riscv-virt-rt    = { version = "0.4.1", features = ["openkal"] }
+          riscv-virt-rt    = { version = "0.7.1", features = ["openkal"] }
+          # The board and the allocator were released with different ones.
+          mcpplibs.openkal = { version = "0.13.0", override = true }
           std-freestanding = { path = "$GITHUB_WORKSPACE"${{ matrix.spec }} }
           EOF
           cat > /tmp/c/src/main.cpp <<'EOF'
