@@ -13,7 +13,7 @@ jobs:
     timeout-minutes: 40
     env:
       MCPP_VERSION: 2026.12.29.2
-      XLINGS_VERSION: v2026.8.17.2
+      XLINGS_VERSION: v2027.1.1.2
       XLINGS_NON_INTERACTIVE: '1'
     steps:
       - uses: actions/checkout@v4
@@ -351,7 +351,7 @@ jobs:
         shell: bash
     env:
       MCPP_VERSION: 2026.12.29.2
-      XLINGS_VERSION: v2026.8.17.2
+      XLINGS_VERSION: v2027.1.1.2
       XLINGS_NON_INTERACTIVE: '1'
     steps:
       - uses: actions/checkout@v4
@@ -563,7 +563,7 @@ jobs:
           - { label: 'nolibc',     spec: ', features = ["nolibc"]',     expect: 'compiles with no C library' }
     env:
       MCPP_VERSION: 2026.12.29.2
-      XLINGS_VERSION: v2026.8.17.2
+      XLINGS_VERSION: v2027.1.1.2
       XLINGS_NON_INTERACTIVE: '1'
     steps:
       - uses: actions/checkout@v4
